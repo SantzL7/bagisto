@@ -41,4 +41,33 @@ class ProfileRequest extends FormRequest
             'subscribed_to_news_letter' => 'nullable',
         ];
     }
+
+    /**
+     * Prepare the data for validation.
+     * Trim common input fields to avoid validation failures caused by
+     * leading/trailing whitespace (e.g. " user@example.com ").
+     *
+     * @return void
+     */
+    protected function prepareForValidation()
+    {
+        $trimFields = ['email', 'phone', 'postcode', 'postal_code', 'zip', 'zipcode'];
+
+        $input = $this->all();
+
+        foreach ($trimFields as $field) {
+            if (isset($input[$field]) && is_string($input[$field])) {
+                $input[$field] = trim($input[$field]);
+            }
+        }
+
+        // Also trim first_name and last_name to be nice-to-have
+        foreach (['first_name', 'last_name'] as $nameField) {
+            if (isset($input[$nameField]) && is_string($input[$nameField])) {
+                $input[$nameField] = trim($input[$nameField]);
+            }
+        }
+
+        $this->replace($input);
+    }
 }
